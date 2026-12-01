@@ -11,6 +11,9 @@ public class App : MonoBehaviour
     [SerializeField] VisualTreeAsset cellViewer;
     [SerializeField] VisualTreeAsset settingsScreen;
     [SerializeField] VisualTreeAsset tutorialScreen;
+    [SerializeField] VisualTreeAsset compareCells;
+    [SerializeField] VisualTreeAsset similaritiesScreen;
+    [SerializeField] VisualTreeAsset differencesScreen;
     [SerializeField] SceneNavigation sceneNavigation;
 
     // Which types of cell the plant and animal cell buttons go to
@@ -44,7 +47,27 @@ public class App : MonoBehaviour
     RenderTexture cellTexture;
     float currentZoom = DefaultZoom;
     bool isDarkMode = false;
-    bool pendingDarkMode = false; 
+    bool pendingDarkMode = false;
+
+// Tutorial steps
+int tutorialStep = 0;
+string[] tutorialTitles = {
+    "Welcome to AR Science",
+    "Open AR Viewer",
+    "Scan Your Surroundings",
+    "Place Your Cell",
+    "Interact with Your Cell",
+    "Explore in AR"
+};
+
+    string[] tutorialInfo = {
+    "Learn how to explore cells in augmented reality.",
+    "Select AR Viewer from the main menu and allow camera access.",
+    "Slowly move your phone to find a flat surface.",
+    "Position the indicator and tap the screen to place the cell.",
+    "Use two fingers to resize or rotate the cell model.",
+    "Try it out!"
+};
 
     void OnEnable()
     {
@@ -133,15 +156,71 @@ public class App : MonoBehaviour
 
         root.Q<Button>("plant-cells").clicked += () => ShowCell(new Cell(plantCellType));
         root.Q<Button>("animal-cells").clicked += () => ShowCell(new Cell(animalCellType));
+        root.Q<Button>("compare-cells").clicked += ShowCompareCells;
         root.Q<Button>("settings").clicked += () => ShowSettings();
         root.Q<Button>("tutorial").clicked += ShowTutorial;
         root.Q<Button>("ar-viewer").clicked += sceneNavigation.OpenARViewer;
     }
 
+    void ShowCompareCells()
+    {
+        Show(compareCells);
+        root.Q<Button>("similarities").clicked += ShowSimilarities;
+        root.Q<Button>("differences").clicked += ShowDifferences;
+        root.Q<Button>("home").clicked += ShowHome;
+    }
+
+    void ShowSimilarities()
+    {
+        Show(similaritiesScreen);
+        root.Q<Button>("back").clicked += ShowCompareCells;
+    }
+
+    void ShowDifferences()
+    {
+        Show(differencesScreen);
+        root.Q<Button>("back").clicked += ShowCompareCells;
+    }
+
     void ShowTutorial()
     {
+        tutorialStep = 0;
         Show(tutorialScreen);
+        root.Q<Button>("next").clicked += () => {
+        if (tutorialStep == tutorialTitles.Length - 1)
+            sceneNavigation.OpenARViewer();
+        else
+            ChangeTutorialStep(1);
+        };
+        root.Q<Button>("back").clicked += () => ChangeTutorialStep(-1);
         root.Q<Button>("home").clicked += ShowHome;
+        root.Q<Button>("start-ar").clicked += sceneNavigation.OpenARViewer;
+        UpdateTutorial();
+    }
+
+    void ChangeTutorialStep(int change)
+    {
+        tutorialStep = Mathf.Clamp(tutorialStep + change, 0, tutorialTitles.Length - 1);
+        UpdateTutorial();
+    }
+
+    void UpdateTutorial()
+    {
+        root.Q<Label>("step-title").text = tutorialTitles[tutorialStep];
+        root.Q<Label>("step-info").text = tutorialInfo[tutorialStep];
+        root.Q<Label>("step-count").text = "Step " + (tutorialStep + 1) + " of " + tutorialTitles.Length;
+        root.Q<Button>("back").SetEnabled(tutorialStep > 0);
+        root.Q<Button>("next").text = tutorialStep == tutorialTitles.Length - 1 ? "Start AR" : "Next";
+        bool firstStep = tutorialStep == 0;
+        bool lastStep = tutorialStep == tutorialTitles.Length - 1;
+        root.Q<VisualElement>("tutorial-content")
+            .EnableInClassList("tutorial-centered", firstStep || lastStep);
+        root.Q<VisualElement>("tutorial-image").style.display =
+            firstStep || lastStep ? DisplayStyle.None : DisplayStyle.Flex;
+        root.Q<Button>("start-ar").style.display =
+            lastStep ? DisplayStyle.Flex : DisplayStyle.None;
+        root.Q<Button>("next").style.display =
+            lastStep ? DisplayStyle.None : DisplayStyle.Flex;
     }
 
     void ShowCell(Cell cell)

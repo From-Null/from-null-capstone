@@ -1,0 +1,14 @@
+
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Theme.uss" />
+
+    <ui:VisualElement class="screen">
+        <ui:Label class="title" text="Compare Cells" />
+        <ui:Label class="subtitle" text="Plant Cells vs Animal Cells" />
+
+        <ui:Button name="similarities" class="pill" text="Similarities" />
+        <ui:Button name="differences" class="pill" text="Differences" />
+        <ui:Button name="compare-models" class="pill" text="Compare Models" />
+        <ui:Button name="home" class="pill" text="Home" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,8 +1,21 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Theme.uss" />
-    <ui:VisualElement class="screen">
-        <ui:Label class="title" text="Tutorial" />
-        <ui:Label class="subtitle" text="Instructions on how to use AR Science" />
-        <ui:Button name="home" class="pill" text="Home" />
+    <ui:Style src="TutorialScreen.uss" />
+    <ui:VisualElement class="screen tutorial">
+        <ui:Label class="title" text="AR Tutorial" />
+        <ui:Label name="step-count" class="tutorial-count" text="Step 1 of 6" />
+        <ui:VisualElement name="tutorial-content" class="tutorial-content">
+            <ui:VisualElement name="tutorial-image" class="tutorial-image" />
+            <ui:VisualElement class="tutorial-info">
+                <ui:Label name="step-title" class="tutorial-title" text="Welcome to AR Science" />
+                <ui:Label name="step-info" class="tutorial-text" text="Learn how to explore cells in augmented reality." />
+            </ui:VisualElement>
+            <ui:Button name="start-ar" class="pill start-ar" text="Start AR" />
+        </ui:VisualElement>
+        <ui:VisualElement class="tutorial-toolbar">
+            <ui:Button name="back" class="pill tutorial-button" text="Back" />
+            <ui:Button name="next" class="pill tutorial-button" text="Next" />
+            <ui:Button name="home" class="pill tutorial-button" text="Home" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

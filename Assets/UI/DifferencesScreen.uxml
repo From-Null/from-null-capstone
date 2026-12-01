@@ -1,0 +1,34 @@
+
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Theme.uss" />
+    <ui:Style src="DifferencesScreen.uss" />
+
+    <ui:VisualElement class="screen differences">
+        <ui:Label class="title" text="Differences" />
+        <ui:Label class="subtitle" text="How are plant and animal cells different?" />
+
+        <ui:ScrollView class="differences-list">
+            <ui:VisualElement class="difference-card plant-card">
+                <ui:Label class="difference-title" text="Cell Wall" />
+                <ui:Label class="difference-info" text="Plant cells have a cell wall, while animal cells do not." />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="difference-card plant-card">
+                <ui:Label class="difference-title" text="Chloroplasts" />
+                <ui:Label class="difference-info" text="Plant cells contain chloroplasts for photosynthesis. Animal cells do not." />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="difference-card animal-card">
+                <ui:Label class="difference-title" text="Shape" />
+                <ui:Label class="difference-info" text="Plant cells often have a more rigid shape, while animal cells have more flexible shapes." />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="difference-card animal-card">
+                <ui:Label class="difference-title" text="Vacuoles" />
+                <ui:Label class="difference-info" text="Plant cells usually have one large central vacuole, while animal cells have smaller vacuoles." />
+            </ui:VisualElement>
+        </ui:ScrollView>
+
+        <ui:Button name="back" class="pill" text="Back" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,41 @@
+
+.similarities {
+    padding: 100px 80px;
+}
+
+.similarities .subtitle {
+    margin-bottom: 40px;
+}
+
+.similarities-list {
+    flex-grow: 1;
+    margin-bottom: 30px;
+}
+
+.similarity-card {
+    background-color: var(--surface);
+    border-radius: 35px;
+    padding: 40px;
+    margin-bottom: 30px;
+    align-items: center;
+    border-left-width: 12px;
+    border-left-color: var(--plant);
+}
+
+.similarity-title {
+    font-size: 52px;
+    -unity-font-style: bold;
+    color: var(--ink);
+    margin-bottom: 15px;
+}
+
+.similarity-info {
+    font-size: 36px;
+    color: var(--muted);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.similarities .pill {
+    margin-bottom: 0;
+}
