@@ -3,8 +3,7 @@
     <ui:VisualElement class="screen" style="width: auto; height: auto; min-width: auto; min-height: auto; aspect-ratio: auto;">
         <ui:Label text="AR Science" class="title"/>
         <ui:Label text="Cell visualization" class="subtitle"/>
-        <ui:Button name="plant-cells" text="Plant cells" class="pill plant"/>
-        <ui:Button name="animal-cells" text="Animal cells" class="pill animal"/>
+        <ui:Button name="cell-library" text="Cell library" class="pill plant"/>
         <ui:Button name="compare-cells" text="Compare cells" class="pill"/>
         <ui:Button name="tutorial" text="Tutorial" class="pill"/>
         <ui:Button name="settings" text="Settings" class="pill"/>

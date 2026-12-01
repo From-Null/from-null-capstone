@@ -11,6 +11,7 @@ using System.Collections.Generic;
 public class ARPlacementManager : MonoBehaviour
 {
     [Header("AR Components")]
+    [SerializeField] private ARPlaneManager planeManager;
     [SerializeField] private ARRaycastManager raycastManager;
     [SerializeField] private GameObject placementIndicator;
 
@@ -29,6 +30,9 @@ public class ARPlacementManager : MonoBehaviour
 
     //used to reset tracking when recalibrating
     [SerializeField] private ARSession arSession;
+
+    // The last cell type viewed.
+    public static CellType cellType;
 
     private void OnEnable()
     {
@@ -72,6 +76,24 @@ public class ARPlacementManager : MonoBehaviour
         UpdatePlacementPose();
         UpdatePlacementIndicator();
         PlaceCell();
+        UpdatePlaneVisibility();
+    }
+
+    public void RemoveCell()
+    {
+        if (placedCell != null)
+            Destroy(placedCell);
+        placedCell = null;
+    }
+
+    // Only show detected AR planes when there is no
+    // cell placed.
+    private void UpdatePlaneVisibility()
+    {
+        foreach (ARPlane plane in planeManager.trackables)
+        {
+            plane.gameObject.SetActive(placedCell == null);
+        }
     }
 
     private void UpdatePlacementPose()
@@ -109,6 +131,42 @@ public class ARPlacementManager : MonoBehaviour
                 placementPose.rotation
             );
         }
+    }
+
+    // If we have visited a cell and it has a model,
+    // then replace the AR model with that one.
+    private void ReplaceModel()
+    {
+        if (cellType == null || cellType.model == null || placedCell.transform.childCount == 0)
+            return;
+
+        Transform oldModel = placedCell.transform.GetChild(0);
+        float size = MaxExtent(oldModel);
+        oldModel.SetParent(null);
+        Destroy(oldModel.gameObject);
+
+        Transform newModel = Instantiate(cellType.model, placedCell.transform).transform;
+        newModel.localRotation = Quaternion.Euler(cellType.modelRotation) * newModel.localRotation;
+        cellType.FixTransparency(newModel.gameObject);
+        float newSize = MaxExtent(newModel);
+        if (size > 0 && newSize > 0)
+            newModel.localScale *= size / newSize;
+    }
+
+    // Get the size of the model at its widest point
+    // Returns half of the widest dimension
+    private static float MaxExtent(Transform model)
+    {
+        Renderer[] renderers = model.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0)
+            return 0;
+
+        Bounds bounds = renderers[0].bounds;
+        foreach (Renderer renderer in renderers)
+            bounds.Encapsulate(renderer.bounds);
+
+        Vector3 e = bounds.extents;
+        return Mathf.Max(e.x, e.y, e.z);
     }
 
     private void AlignCellWithReticle()
@@ -191,6 +249,7 @@ public class ARPlacementManager : MonoBehaviour
                 placementPose.position,
                 placementPose.rotation
             );
+            ReplaceModel();
             AlignCellWithReticle();
         }
         // Move the existing cell to the new position.

@@ -24,6 +24,8 @@ public class ARViewerUI : MonoBehaviour
         if(placementManager == null){
             placementManager = FindFirstObjectByType<ARPlacementManager>();
         }
+
+        root.Q<Button>("remove-cell").clicked += placementManager.RemoveCell;
     }
 
     //tells the user what to do next
@@ -53,5 +55,6 @@ public class ARViewerUI : MonoBehaviour
         Button returnButton = root.Q<Button>("return-to-menu");
 
         returnButton.clicked -= sceneNavigation.OpenMainMenu;
+        root.Q<Button>("remove-cell").clicked -= placementManager.RemoveCell;
     }
 }

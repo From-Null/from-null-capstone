@@ -1,0 +1,29 @@
+.cell-library-items {
+    flex-grow: 1;
+    margin: 48px 0;
+}
+
+.cell-library-header, .species, .cell-name, .kingdom {
+    padding: 12px 8px;
+    font-size: 36px;
+    white-space: normal;
+    color: var(--ink);
+}
+
+.cell-library-header {
+    -unity-font-style: bold;
+}
+
+.thumbnail {
+    width: 140px;
+    height: 140px;
+    margin: 10px;
+}
+
+.species {
+    -unity-font-style: italic;
+}
+
+.kingdom {
+    color: var(--muted);
+}

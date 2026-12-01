@@ -17,6 +17,7 @@ MonoBehaviour:
   hasNucleus: 1
   species: {fileID: 11400000, guid: 7d10144abfe02edb987bc97fb4baff84, type: 2}
   model: {fileID: -6689036041284674117, guid: 1c6f528041f3f87cdb0ce45b8ac79c3f, type: 3}
+  thumbnail: {fileID: 2800000, guid: f4fdf696870408965850bbae77cae2bf, type: 3}
   parts:
   - objectName: cell_wall
     organelle: {fileID: 11400000, guid: cf3043a19ef74e0c58ca1814116e48f2, type: 2}

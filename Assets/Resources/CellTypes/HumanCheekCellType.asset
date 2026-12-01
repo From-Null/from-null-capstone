@@ -17,6 +17,7 @@ MonoBehaviour:
   hasNucleus: 1
   species: {fileID: 11400000, guid: 01938f594dc61c81188c3ec4e6ea5311, type: 2}
   model: {fileID: 211280466716591218, guid: b40b7ef1d0495a9ac83cb677da5ddb25, type: 3}
+  thumbnail: {fileID: 2800000, guid: 415211903f3ccf928a6b00e13ca893d8, type: 3}
   parts:
   - objectName: Ribosomes
     organelle: {fileID: 11400000, guid: 3414f8d82cfab863ca0e97af5a5e25b4, type: 2}
