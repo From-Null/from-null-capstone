@@ -530,6 +530,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fff1e422cdcfe6b43851cbfd55678f90, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ARViewerUI
+  placementManager: {fileID: 919750590}
   sceneNavigation: {fileID: 1254113790}
 --- !u!1 &919750588
 GameObject:
@@ -575,6 +576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4eafa572d9fbdca4eb1a365baae3dfcd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ARPlacementManager
+  planeManager: {fileID: 667727161}
   raycastManager: {fileID: 667727160}
   placementIndicator: {fileID: 429111440}
   cellPrefab: {fileID: 5295196516279897052, guid: bad89176b6f067d4aa753af30f8455d3, type: 3}

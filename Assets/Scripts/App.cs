@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem.EnhancedTouch;
 using UnityEngine.UIElements;
@@ -8,6 +9,7 @@ public class App : MonoBehaviour
 {
     // [SerializeField] makes a private field show up in the Inspector.
     [SerializeField] VisualTreeAsset homeScreen;
+    [SerializeField] VisualTreeAsset cellLibrary;
     [SerializeField] VisualTreeAsset cellViewer;
     [SerializeField] VisualTreeAsset settingsScreen;
     [SerializeField] VisualTreeAsset tutorialScreen;
@@ -15,10 +17,6 @@ public class App : MonoBehaviour
     [SerializeField] VisualTreeAsset similaritiesScreen;
     [SerializeField] VisualTreeAsset differencesScreen;
     [SerializeField] SceneNavigation sceneNavigation;
-
-    // Which types of cell the plant and animal cell buttons go to
-    [SerializeField] CellType plantCellType;
-    [SerializeField] CellType animalCellType;
 
     // Camera for the cell models
     [SerializeField] Camera cellCamera;
@@ -37,7 +35,6 @@ public class App : MonoBehaviour
     const float DefaultZoom = 1f;
     const float MinZoom = 0.25f;
     const float MaxZoom = 4f;
-    const float ZoomStep = 0.25f;
     const float PinchZoomSpeed = 0.003f;
 
     // Degrees rotated per pixel moved in the gesture
@@ -68,6 +65,9 @@ string[] tutorialTitles = {
     "Use two fingers to resize or rotate the cell model.",
     "Try it out!"
 };
+
+    // All available CellTypes
+    List<CellType> cellTypes;
 
     void OnEnable()
     {
@@ -157,9 +157,8 @@ string[] tutorialTitles = {
     {
         Show(homeScreen);
 
-        root.Q<Button>("plant-cells").clicked += () => ShowCell(new Cell(plantCellType));
-        root.Q<Button>("animal-cells").clicked += () => ShowCell(new Cell(animalCellType));
         root.Q<Button>("compare-cells").clicked += ShowCompareCells;
+        root.Q<Button>("cell-library").clicked += () => ShowCellLibrary();
         root.Q<Button>("settings").clicked += () => ShowSettings();
         root.Q<Button>("tutorial").clicked += ShowTutorial;
         root.Q<Button>("ar-viewer").clicked += sceneNavigation.OpenARViewer;
@@ -229,6 +228,7 @@ string[] tutorialTitles = {
     void ShowCell(Cell cell)
     {
         Show(cellViewer);
+        ARPlacementManager.cellType = cell.type;
 
         var kingdom = cell.type.species.kingdom;
 
@@ -239,15 +239,15 @@ string[] tutorialTitles = {
         root.Q<Label>("info-title").text = kingdom.commonName;
         root.Q<Label>("info-text").text = kingdom.description;
 
-        root.Q<Button>("zoom-in").clicked += () => SetZoom(currentZoom + ZoomStep);
-        root.Q<Button>("zoom-out").clicked += () => SetZoom(currentZoom - ZoomStep);
+        root.Q<Button>("ar-viewer").clicked += sceneNavigation.OpenARViewer;
         root.Q<Button>("reset").clicked += ResetView;
         root.Q<Button>("back").clicked += ShowHome;
 
         // connects the labels to the cell model and "Labels" button
-        var model = ShowModel(cell.type.model);
+        var model = ShowModel(cell.type.model, cell.type.modelRotation);
         if (model != null)
         {
+            cell.type.FixTransparency(model);
             var cellLabels = model.AddComponent<CellLabels>();
             var organelles = new OrganelleLookup(cell.type);
 
@@ -258,17 +258,78 @@ string[] tutorialTitles = {
         }
     }
 
+    void ShowCellLibrary()
+    {
+        if (cellTypes == null)
+            cellTypes = CellType.getAll();
+
+        Show(cellLibrary);
+        root.Q<Button>("home").clicked += ShowHome;
+
+        var listView = root.Q<MultiColumnListView>("cell-library-items");
+        listView.itemsSource = cellTypes;
+        var thumbnailColumn = listView.columns["thumbnail"];
+        thumbnailColumn.makeHeader = () => new VisualElement();
+        thumbnailColumn.makeCell = () =>
+        {
+            var image = new Image { scaleMode = ScaleMode.ScaleToFit };
+            image.AddToClassList("thumbnail");
+            OpenCellOnClick(image);
+            return image;
+        };
+        thumbnailColumn.bindCell = (element, index) =>
+        {
+            element.userData = cellTypes[index];
+            ((Image)element).image = cellTypes[index].thumbnail;
+        };
+        BindColumn(listView.columns["species"], "species", type => type.species.displayName);
+        BindColumn(listView.columns["cell-name"], "cell-name", type => type.displayName);
+        BindColumn(listView.columns["kingdom"], "kingdom", type => type.species.kingdom.displayName);
+
+        void BindColumn(Column column, string className, System.Func<CellType, string> text)
+        {
+            column.makeHeader = () =>
+            {
+                var label = new Label(column.title);
+                label.AddToClassList("cell-library-header");
+                return label;
+            };
+            column.makeCell = () =>
+            {
+                var label = new Label();
+                label.AddToClassList(className);
+                OpenCellOnClick(label);
+                return label;
+            };
+            column.bindCell = (element, index) =>
+            {
+                element.userData = cellTypes[index];
+                ((Label)element).text = text(cellTypes[index]);
+            };
+        }
+
+        // Show the cell type in the cell viewer
+        void OpenCellOnClick(VisualElement element)
+        {
+            element.RegisterCallback<ClickEvent>(_ =>
+                ShowCell(new Cell((CellType)element.userData)));
+        }
+    }
+
     void SetZoom(float zoom)
     {
         currentZoom = Mathf.Clamp(zoom, MinZoom, MaxZoom);
         modelRoot.localScale = Vector3.one * currentZoom;
     }
 
-    GameObject ShowModel(GameObject model)
+    GameObject ShowModel(GameObject model, Vector3 rotation)
     {
         if (model == null) return null;
 
         var instance = Instantiate(model, modelRoot);
+        // Some models don't face the camera, so we rotate them
+        // to an orientation that looks better.
+        instance.transform.localRotation = Quaternion.Euler(rotation) * instance.transform.localRotation;
         FitModel(instance.transform);
 
         if (cellTexture == null)

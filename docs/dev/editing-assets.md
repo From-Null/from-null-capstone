@@ -11,7 +11,10 @@ Assets > Create > AR Science > (Specific asset type).
 
 ## Editing existing assets
 
-To edit existing assets, find them under the Project tab > Assets > Data > (Specific ClassNames).
+To edit existing assets, find them under the Project tab > Assets > Resources > (Specific ClassNames).
+Some asset types are in Project tab > Assets > Data > (Specific ClassNames).
+The main difference between Resources and Data is that we can list all Resources,
+while other folders like Data can only be referenced when explicitly selected in the Unity editor.
 When an asset is selected, the Inspector tab to the right shows its properties.
 You can edit the asset in the Inspector.
 

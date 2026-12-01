@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e5fffce24eca6064b9334fb4a714248, type: 3}
+  m_Name: HumanMitochondriaCellType
+  m_EditorClassIdentifier: Assembly-CSharp::CellType
+  displayName: Human mitochondria
+  description: Close-up of the mitochondria organelles within a human cell.
+  hasNucleus: 1
+  species: {fileID: 11400000, guid: 01938f594dc61c81188c3ec4e6ea5311, type: 2}
+  model: {fileID: -6689036041284674117, guid: 0ebca7a7284584ed29af01d5b1f4e3a0, type: 3}
+  modelRotation: {x: 0, y: 180, z: 0}
+  thumbnail: {fileID: 2800000, guid: 741c5b082140b9152b2181ad4f287603, type: 3}
+  parts: []
+  transparentObjects: []

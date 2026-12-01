@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Theme.uss" />
+    <ui:Style src="CellLibrary.uss" />
+
+    <ui:VisualElement class="screen" style="width: auto; height: auto; min-width: auto; min-height: auto; aspect-ratio: auto;">
+        <ui:Label text="Cell Library" class="title"/>
+
+        <ui:MultiColumnListView name="cell-library-items" class="cell-library-items" selection-type="None" virtualization-method="DynamicHeight">
+            <ui:Columns>
+                <ui:Column name="thumbnail" width="160" />
+                <ui:Column name="species" title="Species" stretchable="true" />
+                <ui:Column name="cell-name" title="Cell" stretchable="true" />
+                <ui:Column name="kingdom" title="Kingdom" stretchable="true" />
+            </ui:Columns>
+        </ui:MultiColumnListView>
+
+        <ui:Button name="home" class="pill" text="Home" />
+    </ui:VisualElement>
+</ui:UXML>

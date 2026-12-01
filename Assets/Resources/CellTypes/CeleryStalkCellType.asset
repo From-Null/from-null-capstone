@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e5fffce24eca6064b9334fb4a714248, type: 3}
+  m_Name: CeleryStalkCellType
+  m_EditorClassIdentifier: Assembly-CSharp::CellType
+  displayName: Celery Stalk Cell
+  description: A stalk cell of a celery plant.
+  hasNucleus: 1
+  species: {fileID: 11400000, guid: 3949b3743b830a60c9fc6cf627952f80, type: 2}
+  model: {fileID: -6689036041284674117, guid: 536f3a774e983d597a0e9af17880d106, type: 3}
+  modelRotation: {x: -90, y: 0, z: 0}
+  thumbnail: {fileID: 2800000, guid: 817af69b24985feb7b151a37ec628ec1, type: 3}
+  parts:
+  - objectName: cell
+    organelle: {fileID: 11400000, guid: cf3043a19ef74e0c58ca1814116e48f2, type: 2}
+  - objectName: golgi
+    organelle: {fileID: 11400000, guid: 28e247d1ef6310f088e76ae68f6d86d3, type: 2}
+  - objectName: ribosomes
+    organelle: {fileID: 11400000, guid: 3414f8d82cfab863ca0e97af5a5e25b4, type: 2}
+  - objectName: rough
+    organelle: {fileID: 11400000, guid: 4bb1ea06ceadf0980bb786d225b65d38, type: 2}
+  - objectName: smooth
+    organelle: {fileID: 11400000, guid: 4bb1ea06ceadf0980bb786d225b65d38, type: 2}
+  transparentObjects:
+  - cytoplasm
+  - vacuole
