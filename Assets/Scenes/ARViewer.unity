@@ -356,8 +356,8 @@ Transform:
   m_GameObject: {fileID: 429111440}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.15, y: 0.005, z: 0.15}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.02, y: 0.001, z: 0.02}
+  m_LocalScale: {x: 0.15, y: 0.005, z: 0.15}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -577,11 +577,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ARPlacementManager
   raycastManager: {fileID: 667727160}
   placementIndicator: {fileID: 429111440}
-  cellPrefab: {fileID: 6273437072014710491, guid: d243015622b609a448316766a662748e, type: 3}
-  rotationSpeed: 0.5
-  scaleSpeed: 0.005
-  minScale: 0.05
-  maxScale: 2
+  cellPrefab: {fileID: 5295196516279897052, guid: bad89176b6f067d4aa753af30f8455d3, type: 3}
 --- !u!1 &1254113788
 GameObject:
   m_ObjectHideFlags: 0

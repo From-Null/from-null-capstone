@@ -1,6 +1,11 @@
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+
 using System.Collections.Generic;
 
 public class ARPlacementManager : MonoBehaviour
@@ -8,39 +13,40 @@ public class ARPlacementManager : MonoBehaviour
     [Header("AR Components")]
     [SerializeField] private ARRaycastManager raycastManager;
     [SerializeField] private GameObject placementIndicator;
+
     [Header("Cell Model")]
     [SerializeField] private GameObject cellPrefab;
-    [Header("Cell Manipulation")]
-    [SerializeField] private float rotationSpeed = 0.5f;
-    [SerializeField] private float scaleSpeed = 0.005f;
-    [SerializeField] private float minScale = 0.05f;
-    [SerializeField] private float maxScale = 2f;
 
-    private float initialDistance;
-    private Vector3 initialScale;
+    // Stores the results of our AR plane raycast.
+    private List<ARRaycastHit> hits = new List<ARRaycastHit>();
 
-    private GameObject placedCell;
-
-    private List<ARRaycastHit> hits =
-        new List<ARRaycastHit>();
-
+    // The current position and rotation for placement.
     private Pose placementPose;
     private bool placementPoseIsValid = false;
 
-    void Update()
+    // Keeps track of the cell after it has been placed.
+    private GameObject placedCell;
+
+    private void OnEnable()
+    {
+        // Enable support for the New Input System's touch API.
+        EnhancedTouchSupport.Enable();
+    }
+
+    private void Update()
     {
         UpdatePlacementPose();
         UpdatePlacementIndicator();
         PlaceCell();
-
-        ScaleCell();
-        RotateCell();
     }
 
-    void UpdatePlacementPose()
+    private void UpdatePlacementPose()
     {
-        Vector2 screenCenter =
-            new Vector2(Screen.width / 2f, Screen.height / 2f);
+        // Cast a ray from the center of the screen.
+        Vector2 screenCenter = new Vector2(
+            Screen.width / 2f,
+            Screen.height / 2f
+        );
 
         placementPoseIsValid = raycastManager.Raycast(
             screenCenter,
@@ -54,11 +60,12 @@ public class ARPlacementManager : MonoBehaviour
         }
     }
 
-    void UpdatePlacementIndicator()
+    private void UpdatePlacementIndicator()
     {
         if (placementIndicator == null)
             return;
 
+        // Show the indicator only when a plane is detected.
         placementIndicator.SetActive(placementPoseIsValid);
 
         if (placementPoseIsValid)
@@ -70,22 +77,79 @@ public class ARPlacementManager : MonoBehaviour
         }
     }
 
-    void PlaceCell()
+    private void AlignCellWithReticle()
     {
-        if (cellPrefab == null)
+        // Find the model inside the placement wrapper.
+        if (placedCell.transform.childCount == 0)
+        {
+            Debug.LogWarning("Cell prefab has no child model!");
             return;
-        
-        if (!placementPoseIsValid)
+        }
+
+        Transform cellModel = placedCell.transform.GetChild(0);
+
+        // Find all visible mesh renderers in the model.
+        Renderer[] renderers =
+            cellModel.GetComponentsInChildren<Renderer>();
+
+        if (renderers.Length == 0)
+        {
+            Debug.LogWarning("No renderers found in cell model!");
+            return;
+        }
+
+        // Calculate the combined bounds of the entire cell.
+        Bounds cellBounds = renderers[0].bounds;
+
+        foreach (Renderer renderer in renderers)
+        {
+            cellBounds.Encapsulate(renderer.bounds);
+        }
+
+        // Calculate how far the model is from the placement root.
+        Vector3 offset = placedCell.transform.position - cellBounds.center;
+
+        // Keep the model centered horizontally.
+        // Move its bottom down/up to meet the detected plane.
+        offset.y = placedCell.transform.position.y - cellBounds.min.y;
+
+        // Apply the correction to the child, not the placement root.
+        cellModel.position += offset;
+
+        Debug.Log("Cell automatically aligned with placement reticle.");
+    }
+
+    private void PlaceCell()
+    {
+        if (cellPrefab == null || !placementPoseIsValid)
             return;
 
-        if (Input.touchCount == 0)
+        bool placementConfirmed = false;
+
+        // Mouse input for testing in the Unity Editor.
+#if UNITY_EDITOR
+        if (Mouse.current != null &&
+            Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            placementConfirmed = true;
+        }
+#endif
+
+        // Touch input for mobile devices.
+        if (Touch.activeTouches.Count > 0)
+        {
+            Touch touch = Touch.activeTouches[0];
+
+            if (touch.phase == UnityEngine.InputSystem.TouchPhase.Began)
+            {
+                placementConfirmed = true;
+            }
+        }
+
+        if (!placementConfirmed)
             return;
 
-        Touch touch = Input.GetTouch(0);
-
-        if (touch.phase != TouchPhase.Began)
-            return;
-
+        // Place the cell for the first time.
         if (placedCell == null)
         {
             placedCell = Instantiate(
@@ -93,70 +157,14 @@ public class ARPlacementManager : MonoBehaviour
                 placementPose.position,
                 placementPose.rotation
             );
+            AlignCellWithReticle();
         }
+        // Move the existing cell to the new position.
         else
         {
-            placedCell.transform.position = placementPose.position;
-        }
-    }
-
-    void ScaleCell()
-    {
-        if (placedCell == null || Input.touchCount != 2)
-            return;
-
-        Touch touch0 = Input.GetTouch(0);
-        Touch touch1 = Input.GetTouch(1);
-
-        if (touch0.phase == TouchPhase.Began ||
-            touch1.phase == TouchPhase.Began)
-        {
-            initialDistance = Vector2.Distance(
-                touch0.position,
-                touch1.position
-            );
-
-            initialScale = placedCell.transform.localScale;
-        }
-
-        float currentDistance = Vector2.Distance(
-            touch0.position,
-            touch1.position
-        );
-
-        if (initialDistance <= 0)
-            return;
-
-        float scaleFactor = currentDistance / initialDistance;
-
-        Vector3 newScale = initialScale * scaleFactor;
-
-        float clampedScale = Mathf.Clamp(
-            newScale.x,
-            minScale,
-            maxScale
-        );
-
-        placedCell.transform.localScale = Vector3.one * clampedScale;
-    }
-
-    void RotateCell()
-    {
-        if (placedCell == null || Input.touchCount != 2)
-            return;
-
-        Touch touch0 = Input.GetTouch(0);
-        Touch touch1 = Input.GetTouch(1);
-
-        if (touch0.phase == TouchPhase.Moved ||
-            touch1.phase == TouchPhase.Moved)
-        {
-            float rotation = touch0.deltaPosition.x * rotationSpeed;
-
-            placedCell.transform.Rotate(
-                Vector3.up,
-                -rotation,
-                Space.World
+            placedCell.transform.SetPositionAndRotation(
+                placementPose.position,
+                placementPose.rotation
             );
         }
     }
