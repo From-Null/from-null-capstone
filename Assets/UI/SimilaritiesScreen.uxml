@@ -1,0 +1,34 @@
+
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Theme.uss" />
+    <ui:Style src="SimilaritiesScreen.uss" />
+
+    <ui:VisualElement class="screen similarities">
+        <ui:Label class="title" text="Similarities" />
+        <ui:Label class="subtitle" text="What do these cells have in common?" />
+
+        <ui:ScrollView class="similarities-list">
+            <ui:VisualElement class="similarity-card">
+                <ui:Label class="similarity-title" text="Nucleus" />
+                <ui:Label class="similarity-info" text="Both cells have a nucleus that contains DNA." />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="similarity-card">
+                <ui:Label class="similarity-title" text="Mitochondria" />
+                <ui:Label class="similarity-info" text="Both cells have mitochondria that help release energy." />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="similarity-card">
+                <ui:Label class="similarity-title" text="Cell Membrane" />
+                <ui:Label class="similarity-info" text="Both cells have a membrane that controls what enters and leaves." />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="similarity-card">
+                <ui:Label class="similarity-title" text="Ribosomes" />
+                <ui:Label class="similarity-info" text="Both cells have ribosomes that make proteins." />
+            </ui:VisualElement>
+        </ui:ScrollView>
+
+        <ui:Button name="back" class="pill" text="Back" />
+    </ui:VisualElement>
+</ui:UXML>

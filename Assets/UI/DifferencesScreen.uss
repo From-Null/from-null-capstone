@@ -1,0 +1,48 @@
+
+.differences {
+    padding: 100px 80px;
+}
+
+.differences .subtitle {
+    margin-bottom: 40px;
+}
+
+.differences-list {
+    flex-grow: 1;
+    margin-bottom: 30px;
+}
+
+.difference-card {
+    background-color: var(--surface);
+    border-radius: 35px;
+    padding: 40px;
+    margin-bottom: 30px;
+    align-items: center;
+    border-left-width: 12px;
+}
+
+.plant-card {
+    border-left-color: var(--plant);
+}
+
+.animal-card {
+    border-left-color: var(--animal);
+}
+
+.difference-title {
+    font-size: 52px;
+    -unity-font-style: bold;
+    color: var(--ink);
+    margin-bottom: 15px;
+}
+
+.difference-info {
+    font-size: 36px;
+    color: var(--muted);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.differences .pill {
+    margin-bottom: 0;
+}
