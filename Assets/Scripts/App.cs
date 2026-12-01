@@ -77,6 +77,7 @@ string[] tutorialTitles = {
         TouchSimulation.Enable();
  #endif
         root = GetComponent<UIDocument>().rootVisualElement;
+        isDarkMode = PlayerPrefs.GetInt("darkMode", 0) == 1; //load saved theme, 0=light, 1=dark
         ShowHome();
     }
 
@@ -141,6 +142,8 @@ string[] tutorialTitles = {
     //apply the changes in settings menu
     void ApplyChanges(){
         isDarkMode = pendingDarkMode; //theme is already showing from the preview
+        PlayerPrefs.SetInt("darkMode", isDarkMode ? 1 : 0); //save so it stays between instances
+        PlayerPrefs.Save();
     }
 
     //shows light or dark mode without saving it, leaving settings without applying goes back to isDarkMode
@@ -330,6 +333,11 @@ string[] tutorialTitles = {
         root.Q<Button>("back").clicked += ShowHome;
         root.Q<Button>("applyChanges").clicked += ApplyChanges;
         root.Q<Button>("replayTutorial").clicked += ShowTutorial; //just goes to tutorial screen for now
+        //recalibrate doesn't wait for apply changes
+        root.Q<Button>("recalibrate").clicked += () =>{
+            SceneNavigation.recalibrateOnOpen = true; //tells the AR viewer to reset tracking
+            sceneNavigation.OpenARViewer();
+        };
         root.Q<Button>("theme-toggle").clicked += () =>{
             pendingDarkMode = !pendingDarkMode;
             PreviewTheme(pendingDarkMode); //preview right away

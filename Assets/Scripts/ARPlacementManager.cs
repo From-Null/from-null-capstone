@@ -27,10 +27,44 @@ public class ARPlacementManager : MonoBehaviour
     // Keeps track of the cell after it has been placed.
     private GameObject placedCell;
 
+    //used to reset tracking when recalibrating
+    [SerializeField] private ARSession arSession;
+
     private void OnEnable()
     {
         // Enable support for the New Input System's touch API.
         EnhancedTouchSupport.Enable();
+    }
+
+    private void Start(){
+        if(arSession == null){
+            arSession = FindFirstObjectByType<ARSession>(); //finds the one in the scene
+        }
+        
+        if(SceneNavigation.recalibrateOnOpen){
+            SceneNavigation.recalibrateOnOpen = false; //only recalibrate once
+            Recalibrate();
+        }
+    }
+
+    //read by ARViewerUI to know what to tell the user
+    public bool PlacementValid => placementPoseIsValid;
+    public bool CellPlaced => placedCell != null;
+
+    //recalibrates AR, destroys cell and does scanning
+    public void Recalibrate(){
+        if(placedCell != null){
+            Destroy(placedCell);
+            placedCell = null;
+        }
+
+        //forget the old plane
+        hits.Clear();
+        placementPoseIsValid = false;
+
+        if(arSession != null){
+            arSession.Reset();
+        }
     }
 
     private void Update()
