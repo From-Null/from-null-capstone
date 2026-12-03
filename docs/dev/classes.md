@@ -20,10 +20,11 @@ classDiagram
         +Species species
         +Guid cellTypeId
         +GameObject model
+        +Vector3 modelRotation
+        +Texture2D thumbnail
         +string objectName
         +Organelle organelle
-        +getCells(CellType) List~Cell~
-        +getCellTypes(CellType) List~CellType~
+        +FixTransparency(GameObject) void
     }
     class Kingdom {
         <<ScriptableObject>>
